@@ -1,0 +1,35 @@
+use_default_settings: true
+
+general:
+  instance_name: "Private Search Engine"
+  privacypolicy_url: false
+  donation_url: false
+  contact_url: false
+  enable_metrics: false
+
+search:
+  safe_search: 0
+  autocomplete: "duckduckgo"
+  default_lang: "en"
+  formats:
+    - html
+    - json
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  limiter: true
+  public_instance: false
+  image_proxy: true
+  method: "POST"
+
+valkey:
+  url: valkey://valkey:6379/0
+
+ui:
+  static_use_hash: true
+  default_theme: simple
+  query_in_title: false
+  infinite_scroll: false
+  theme_args:
+    simple_style: dark
