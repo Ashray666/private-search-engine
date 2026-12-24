@@ -33,3 +33,25 @@ ui:
   infinite_scroll: false
   theme_args:
     simple_style: dark
+
+engines:
+  - name: duckduckgo
+    disabled: false
+  - name: google
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: github
+    disabled: false
+  - name: stackoverflow
+    disabled: false
+  - name: arxiv
+    disabled: false
+  - name: mdn
+    disabled: false
+  - name: reddit
+    disabled: false

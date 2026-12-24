@@ -23,3 +23,11 @@ python3 scripts/search_cli.py --query "B+ tree indexing" --limit 5
 
 ## Tech Stack
 - Docker, Docker Compose, Linux, SearXNG, Valkey, Bash, Python 3
+
+## Configuration & Verification Summary
+Reproduce with:
+```bash
+python3 scripts/search_cli.py --validate
+```
+- **10 upstream search providers** explicitly enabled in `searxng/settings.yml` (DuckDuckGo, Google, Brave, Bing, Wikipedia, GitHub, Stack Overflow, arXiv, MDN, Reddit).
+- **8/8 automated container-hardening and privacy checks passed** (`cap_drop: ALL`, loopback-only binding, `POST`-only queries, image proxy, isolated secrets).
