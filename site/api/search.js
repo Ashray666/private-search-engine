@@ -30,7 +30,7 @@ const tag = (xml, name) => xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${n
 export const ENGINES = {
   wikipedia: {
     url: (q) => `https://en.wikipedia.org/w/rest.php/v1/search/page?limit=${PER_ENGINE}&q=${enc(q)}`,
-    read: (d) => d.pages.map((p) => ({ title: p.title, url: `https://en.wikipedia.org/wiki/${enc(p.key)}`, text: p.excerpt || p.description })),
+    read: (d) => d.pages.map((p) => ({ title: p.title, url: `https://en.wikipedia.org/wiki/${enc(p.key)}`, text: p.description || p.excerpt })),
   },
   github: {
     url: (q) => `https://api.github.com/search/repositories?per_page=${PER_ENGINE}&q=${enc(q)}`,
