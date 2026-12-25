@@ -112,7 +112,7 @@ function place(s) {
     const unit = Math.min(W, innerHeight * 1.6), at = world.ten(), o = clamp((s - 4.72) * 6) * clamp((5.5 - s) * 5), col = wide ? Math.max(...at.map((p) => p.x)) + unit * 0.045 : W * 0.49;
     const under = world.number(); $("count").style.transform = `translate(${under.x.toFixed(1)}px,${under.y.toFixed(1)}px) translateX(-50%)`; num($("count"), "--o", o);
     names.forEach((el, i) => { el.style.transform = `translate(${col.toFixed(1)}px,${at[i].y.toFixed(1)}px) translateY(-50%)`; px(el, "--l", Math.max(0, col - at[i].x - 16)); num(el, "--o", o); });
-    sets.forEach(({ el, from, to }) => { el.style.transform = `translate(${(col + (wide ? Math.max(118, unit * 0.112) : 100)).toFixed(1)}px,${(at[from].y - 13).toFixed(1)}px)`; el.style.height = `${(at[to].y - at[from].y + 26).toFixed(1)}px`; num(el, "--o", o); });
+    sets.forEach(({ el, from, to }) => { el.style.transform = `translate(${(col + (wide ? Math.max(118, unit * 0.112) : 100)).toFixed(1)}px,${(at[from].y - 13).toFixed(1)}px)`; el.style.maxWidth = `${Math.max(60, Math.min(W, root.clientWidth) - col - (wide ? Math.max(118, unit * 0.112) : 100) - 14).toFixed(0)}px`; el.style.height = `${(at[to].y - at[from].y + 26).toFixed(1)}px`; num(el, "--o", o); });
   } else if (s <= 4.4 || s >= 5.9) [...names, $("count"), ...sets.map((x) => x.el)].forEach((el) => num(el, "--o", 0));
   if (s > 5.4 && s < 6.9) {
     const at = world.stacks(), o = clamp((s - 5.8) * 6) * clamp((6.4 - s) * 6), w = at[1].x - at[0].x;
