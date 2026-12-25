@@ -4,7 +4,7 @@
 import { merge } from "../rank.js";
 
 const PER_ENGINE = 5;
-const TIMEOUT_MS = 4000;
+const TIMEOUT_MS = 6000;
 const PER_MINUTE = 40; // for each running copy of this function
 const HEADERS = {
   "User-Agent": "private-search-engine-demo (https://github.com/Ashray666/private-search-engine)",
@@ -50,7 +50,7 @@ export const ENGINES = {
   arxiv: {
     url: (q) => `https://export.arxiv.org/api/query?max_results=${PER_ENGINE}&search_query=${enc(q.split(/\s+/).map((w) => `all:${w.replace(/[^\p{L}\p{N}-]/gu, "")}`).filter((w) => w !== "all:").join(" AND "))}`,
     xml: true,
-    read: (x) => x.split("<entry>").slice(1).map((e) => ({ title: tag(e, "title"), url: plain(tag(e, "id")).replace(/^http:/, "https:"), text: tag(e, "summary") })),
+    read: (x) => x.split("<entry>").slice(1).map((e) => ({ title: tag(e, "title"), url: plain(tag(e, "id")).replace(/^http:/, "https:").replace(/v\d+$/, ""), text: tag(e, "summary") })),
   },
 };
 

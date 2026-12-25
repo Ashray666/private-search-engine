@@ -31,7 +31,7 @@ jobs:
       - run: node --test tests/site.test.mjs
       - name: The demo's engines still answer
         run: |
-          for q in "b+ tree" "rust async" "transformer attention"; do node scripts/record.mjs "$q"; done
+          for q in "rust async" "attention is all you need" "raft consensus" "webassembly" "sqlite" "css grid" "bitcoin whitepaper"; do node scripts/record.mjs "$q"; done
 
   containers:
     runs-on: ubuntu-latest

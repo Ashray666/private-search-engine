@@ -81,3 +81,12 @@ test("a busy demo says so", async () => {
   for (let i = 0; i < 45; i++) last = await search("tree");
   assert.equal(last.status, 429);
 });
+
+test("an arXiv paper merges with a link to it, whatever its version", async () => {
+  const before = [SAMPLE["export.arxiv.org"], SAMPLE["hn.algolia.com"]];
+  SAMPLE["export.arxiv.org"] = "<feed><entry><id>http://arxiv.org/abs/1706.03762v7</id><title>Attention</title><summary>S</summary></entry></feed>";
+  SAMPLE["hn.algolia.com"] = { hits: [{ title: "Attention", url: "https://arxiv.org/abs/1706.03762", objectID: "9", points: 3, num_comments: 1 }] };
+  const { results } = await (await search("attention")).json();
+  [SAMPLE["export.arxiv.org"], SAMPLE["hn.algolia.com"]] = before;
+  assert.deepEqual(results.find((r) => r.url.includes("arxiv"))?.found.map((f) => f.engine).sort(), ["arxiv", "hackernews"]);
+});
