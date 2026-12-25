@@ -6,7 +6,7 @@ export default {
   {
    "title": "WebAssembly",
    "url": "https://en.wikipedia.org/wiki/WebAssembly",
-   "text": "WebAssembly\". webassembly.org. Retrieved 5 January 2026. \"Wasm 3.0 Completed - WebAssembly\". webassembly.org. Retrieved 5 January 2026. \"WebAssembly Garbage",
+   "text": "Assembly language and bytecode for web browsers",
    "found": [
     {
      "engine": "wikipedia",
@@ -78,7 +78,7 @@ export default {
   {
    "title": "Single instruction, multiple data",
    "url": "https://en.wikipedia.org/wiki/Single_instruction%2C_multiple_data",
-   "text": "queue in favor of pursuing a similar interface in WebAssembly. Support for SIMD was added to the WebAssembly 2.0 specification, which was finished on 2022",
+   "text": "Type of parallel processing",
    "found": [
     {
      "engine": "wikipedia",
@@ -151,32 +151,32 @@ export default {
  "engines": [
   {
    "name": "wikipedia",
-   "ms": 271,
+   "ms": 203,
    "count": 5
   },
   {
    "name": "github",
-   "ms": 335,
+   "ms": 322,
    "count": 5
   },
   {
    "name": "stackoverflow",
-   "ms": 128,
+   "ms": 109,
    "count": 5
   },
   {
    "name": "mdn",
-   "ms": 120,
+   "ms": 93,
    "count": 5
   },
   {
    "name": "hackernews",
-   "ms": 3305,
+   "ms": 406,
    "count": 5
   },
   {
    "name": "arxiv",
-   "ms": 299,
+   "ms": 88,
    "count": 5
   }
  ]
