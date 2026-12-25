@@ -79,9 +79,9 @@ When two engines list the same page, it's shown once with a higher score. Each e
 
 ```mermaid
 flowchart LR
-    you["Your browser"] -->|127.0.0.1:8080| searxng
     other["Other devices"] -.-x|can't connect| searxng
     subgraph computer["Your computer"]
+        you["Your browser"] -->|127.0.0.1:8080| searxng
         searxng["SearXNG"] --> valkey["Valkey<br>request counts, in memory"]
     end
     searxng -->|HTTPS| engines["Ten engines"]
