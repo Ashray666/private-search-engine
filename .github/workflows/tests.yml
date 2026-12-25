@@ -1,0 +1,74 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1" # SearXNG and the engines change, so check every Monday
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest pyyaml
+      - run: python scripts/search_cli.py --validate
+      - run: python -m pytest
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+
+      - name: Start it the way the README says
+        run: ./scripts/setup.sh
+
+      - name: Only the listed engines are running
+        run: python3 scripts/search_cli.py --check
+
+      - name: It can't be reached from another address
+        run: |
+          address="$(hostname -I | awk '{print $1}')"
+          ! curl -s -m 5 "http://$address:8080/healthz"
+
+      - name: The limiter lets this computer in and stops a bot on the network
+        run: |
+          curl -s -o /dev/null -w '%{http_code}\n' -A curl -d 'q=test&format=json' http://127.0.0.1:8080/search | grep 200
+          docker run --rm --network private-search_search_net curlimages/curl:latest \
+            -s -o /dev/null -w '%{http_code}\n' -d 'q=test' http://searxng:8080/search | grep 429
+
+      - name: Containers have no privileges and can't be written to
+        run: |
+          for name in private-search-searxng private-search-valkey; do
+            docker exec "$name" sh -c 'grep -q "^CapEff:.*0000000000000000$" /proc/1/status && grep -q "^NoNewPrivs:.*1$" /proc/1/status'
+            ! docker exec "$name" sh -c 'id -u | grep -qx 0'
+            ! docker exec "$name" sh -c 'touch /test' 2>/dev/null
+          done
+          ! docker exec private-search-valkey sh -c 'nc -z -w 3 1.1.1.1 443' 2>/dev/null
+
+      - name: Real searches
+        run: |
+          python3 scripts/search_cli.py --query "b+ tree" || true
+          python3 scripts/search_cli.py --query "b+ tree" --category it || true
+          python3 scripts/search_cli.py --query "b+ tree" --category science || true
+
+      - name: No search text in the logs
+        run: |
+          python3 scripts/search_cli.py --query "xylophonezebra" >/dev/null || true
+          ! docker compose logs 2>&1 | grep -i xylophonezebra
+
+      - name: Details if something failed
+        if: always()
+        run: |
+          docker compose ps
+          docker compose logs --tail 60
+          docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' private-search-searxng
+          docker stats --no-stream
+          docker images

@@ -1,62 +1,79 @@
-services:
-  valkey:
-    container_name: private-search-valkey
-    image: docker.io/valkey/valkey:8-alpine
-    command: valkey-server --save 30 1 --loglevel warning
-    restart: unless-stopped
-    networks:
-      - search_net
-    volumes:
-      - valkey-data:/data
-    cap_drop:
-      - ALL
-    cap_add:
-      - SETGID
-      - SETUID
-      - DAC_OVERRIDE
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "1m"
-        max-file: "1"
+name: private-search
 
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: "1m"
+      max-file: "1"
+
+services:
   searxng:
+    <<: *hardening
     container_name: private-search-searxng
-    image: docker.io/searxng/searxng:latest
-    restart: unless-stopped
+    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    user: "977:977"
     depends_on:
-      - valkey
+      valkey:
+        condition: service_healthy
     networks:
       - search_net
+      - cache_net
     ports:
+      # 127.0.0.1 keeps it off your local network and the internet
       - "127.0.0.1:${SEARXNG_PORT:-8080}:8080"
     volumes:
-      - ./searxng:/etc/searxng:rw
+      - ./searxng:/etc/searxng:ro
+    tmpfs:
+      - /tmp
+      - /var/cache/searxng:uid=977,gid=977
     environment:
-      - SEARXNG_BASE_URL=${SEARXNG_BASE_URL:-http://localhost:8080/}
-      - SEARXNG_SECRET=${SEARXNG_SECRET:?Run scripts/setup.sh or set SEARXNG_SECRET in .env}
-      - UWSGI_WORKERS=4
-      - UWSGI_THREADS=4
-    cap_drop:
-      - ALL
-    cap_add:
-      - CHOWN
-      - SETGID
-      - SETUID
+      SEARXNG_BASE_URL: http://localhost:${SEARXNG_PORT:-8080}/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Run scripts/setup.sh first, it creates .env}
+      FORCE_OWNERSHIP: "false"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      test:
+        - CMD
+        - /usr/local/searxng/.venv/bin/python
+        - -c
+        - import urllib.request as r; r.urlopen("http://127.0.0.1:8080/healthz", timeout=4)
       interval: 30s
       timeout: 5s
       retries: 3
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "1m"
-        max-file: "1"
+      start_period: 60s
+      start_interval: 2s
+
+  # Counts requests for the rate limiter. Kept in memory only, never on disk.
+  valkey:
+    <<: *hardening
+    container_name: private-search-valkey
+    image: docker.io/valkey/valkey:9-alpine
+    user: "999:1000"
+    command: valkey-server --save "" --appendonly no --loglevel warning
+    networks:
+      - cache_net
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_interval: 1s
+      start_period: 20s
 
 networks:
   search_net:
-    driver: bridge
-
-volumes:
-  valkey-data:
+    ipam:
+      config:
+        - subnet: 172.30.42.0/24
+          gateway: 172.30.42.1
+  # No route to the internet
+  cache_net:
+    internal: true

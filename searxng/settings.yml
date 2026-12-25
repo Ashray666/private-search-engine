@@ -1,23 +1,43 @@
-use_default_settings: true
+# Only the engines listed here run. SearXNG switches on about 80 by default.
+use_default_settings:
+  engines:
+    keep_only:
+      # Asked on every search
+      - duckduckgo
+      - google
+      - brave
+      - bing
+      - wikipedia
+      # Asked when you search the IT category
+      - github
+      - stackoverflow
+      - mdn
+      - hackernews
+      # Asked when you search the Science category
+      - arxiv
 
 general:
   instance_name: "Private Search Engine"
+  # Wikipedia's API rules require a contact address, and its engine won't start
+  # without one. Wikipedia receives this with each search. Put your own here.
+  contact_url: "https://github.com/Ashray666/private-search-engine"
   privacypolicy_url: false
   donation_url: false
-  contact_url: false
   enable_metrics: false
 
 search:
   safe_search: 0
-  autocomplete: "duckduckgo"
+  # Off, because suggestions send what you type to an engine before you press Enter
+  autocomplete: ""
   default_lang: "en"
   formats:
     - html
     - json
 
 server:
-  port: 8080
+  # The secret key comes from SEARXNG_SECRET in .env
   bind_address: "0.0.0.0"
+  port: 8080
   limiter: true
   public_instance: false
   image_proxy: true
@@ -34,24 +54,13 @@ ui:
   theme_args:
     simple_style: dark
 
+# Google, Brave, Bing and Hacker News are off in SearXNG's own defaults
 engines:
-  - name: duckduckgo
-    disabled: false
   - name: google
     disabled: false
   - name: brave
     disabled: false
   - name: bing
     disabled: false
-  - name: wikipedia
-    disabled: false
-  - name: github
-    disabled: false
-  - name: stackoverflow
-    disabled: false
-  - name: arxiv
-    disabled: false
-  - name: mdn
-    disabled: false
-  - name: reddit
+  - name: hackernews
     disabled: false

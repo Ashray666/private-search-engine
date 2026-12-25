@@ -1,10 +1,14 @@
-[botdetection.ip_limit]
-filter_link_local = true
-link_token = false
-
+# Requests from this computer reach the container through the Docker network's
+# gateway, so only that address skips the limiter. Anyone else is limited.
+# The gateway is fixed in docker-compose.yml.
 [botdetection.ip_lists]
 pass_ip = [
   '127.0.0.0/8',
   '::1/128',
-  '172.16.0.0/12',
+  '172.30.42.1/32',
 ]
+pass_searxng_org = false
+
+[botdetection.ip_limit]
+filter_link_local = true
+link_token = false
