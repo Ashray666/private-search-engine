@@ -9,6 +9,11 @@
 <meta property="og:title" content="Private search engine">
 <meta property="og:description" content="Engines get your search, not your profile. Try it live, or run it on your own computer.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://private-search-engine-nine.vercel.app/">
+<meta property="og:image" content="https://private-search-engine-nine.vercel.app/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="canonical" href="https://private-search-engine-nine.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#07231b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c3a2c'/%3E%3Cg transform='rotate(-35 16 16)'%3E%3Crect x='4' y='10' width='24' height='12' rx='6' fill='%236fdcae'/%3E%3Cpath d='M10 10v12M22 10v12' stroke='%23d9a860' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E">
@@ -179,7 +184,7 @@ form input{flex:1;min-height:48px;padding:0 14px;border:0;background:none;font-s
   <div class="cant"><h3>What it can’t hide</h3><dl>
     <div><dt>Your internet address, if you run it at home</dt><dd>Engines see the address of the computer that asks. At home, that’s yours. A VPN, Tor or a rented server changes it.</dd></div>
     <div><dt>The words themselves</dt><dd>Engines have to read your search to answer it. Search for your own name and they’ll still see your name.</dd></div>
-    <div><dt>Engines that say no</dt><dd>Google and Brave refused our test server, which runs in a data centre. A home connection is usually treated better, but any engine can refuse. The others still answer.</dd></div>
+    <div><dt>Engines that say no</dt><dd>Google and Brave refused our test server, which runs in a data centre. Any engine can refuse a search. The others still answer.</dd></div>
   </dl></div>
 </div></section>
 
@@ -280,9 +285,13 @@ function show(q, data, recorded) {
   $("state").textContent = (failed.length ? `${list(failed.map((e) => `${by[e.name].name} (${e.error})`))} didn’t answer. ` : "")
     + "This demo asks the six engines that offer a public API. They see our server, not you. Your own copy asks all ten.";
 }
+/* On a short screen the results start below the fold, so bring them up once the capsules are back */
+function reveal(mine) {
+  setTimeout(() => { if (mine === turn && $("found").getBoundingClientRect().top > innerHeight - 170) $("found").scrollIntoView(); }, room && !still.matches ? 1500 : 0);
+}
 async function search(q) {
   searched = true; const mine = ++turn;
-  $("q").value = q; $("headline").textContent = `Searching for “${q}”`; $("timing").textContent = "";
+  $("q").value = q; document.querySelectorAll("#rows tr:first-child td").forEach((td) => { td.textContent = q; }); $("headline").textContent = `Searching for “${q}”`; $("timing").textContent = "";
   travel();
   try {
     const response = await fetch("api/search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q }) });
@@ -290,10 +299,10 @@ async function search(q) {
     if (mine !== turn) return;
     if (!response.ok) throw new Error(data.error);
     data.engines.forEach((e) => room?.answer(by[e.name].name, !e.error));
-    show(q, data);
+    show(q, data); reveal(mine);
   } catch (error) {
     if (mine !== turn) return;
-    LIVE.forEach((e) => room?.answer(e.name, false));
+    LIVE.forEach((e) => room?.answer(e.name, false)); reveal(mine);
     $("headline").textContent = "That search didn’t go through";
     $("list").replaceChildren();
     $("state").textContent = error instanceof SyntaxError || error instanceof TypeError ? "The live search isn’t available from this copy of the page." : error.message;
@@ -309,7 +318,7 @@ show(RECORDED.q, RECORDED, true);
   const browser = [["Edge", /Edg\/(\d+)/], ["Opera", /OPR\/(\d+)/], ["Firefox", /Firefox\/(\d+)/], ["Chrome", /Chrome\/(\d+)/], ["Safari", /Version\/(\d+).*Safari/]].map(([n, p]) => [n, ua.match(p)?.[1]]).find(([, v]) => v);
   let zone = "your time zone"; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
   const ROWS = [
-    ["Your search", "webassembly", "webassembly", "open"],
+    ["Your search", RECORDED.q, RECORDED.q, "open"],
     ["Cookies and account", "Everything that engine stored in your browser before", "None"],
     ["The page you came from", document.referrer ? new URL(document.referrer).host : "The site whose link you followed", "None"],
     ["Browser and system", `${browser ? browser.join(" ") : "Your browser"} on ${os}`, "Chrome 154 on macOS, whatever you use"],
