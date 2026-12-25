@@ -85,6 +85,12 @@ test("an arXiv paper merges with a link to it, whatever its version", async () =
   assert.deepEqual(results.find((r) => r.url.includes("arxiv"))?.found.map((f) => f.engine).sort(), ["arxiv", "hackernews"]);
 });
 
+test("counts read properly", async () => {
+  globalThis.fetch = fakeFetch;
+  const text = JSON.stringify((await (await search("tree")).json()).results);
+  assert.ok(text.includes("2 answers, tagged sql") && !/\b1 (answers|points|comments)\b/.test(text));
+});
+
 test("a busy demo says so", async () => {
   globalThis.fetch = fakeFetch;
   let last;

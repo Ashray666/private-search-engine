@@ -24,6 +24,7 @@ const plain = (html = "") =>
     .trim();
 
 const enc = encodeURIComponent;
+const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const tag = (xml, name) => xml.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ?? "";
 
 export const ENGINES = {
@@ -37,7 +38,7 @@ export const ENGINES = {
   },
   stackoverflow: {
     url: (q) => `https://api.stackexchange.com/2.3/search/advanced?site=stackoverflow&sort=relevance&order=desc&pagesize=${PER_ENGINE}&q=${enc(q)}`,
-    read: (d) => d.items.map((i) => ({ title: i.title, url: i.link, text: `${i.answer_count} answers, tagged ${i.tags.join(", ")}` })),
+    read: (d) => d.items.map((i) => ({ title: i.title, url: i.link, text: `${count(i.answer_count, "answer")}, tagged ${i.tags.join(", ")}` })),
   },
   mdn: {
     url: (q) => `https://developer.mozilla.org/api/v1/search?locale=en-US&q=${enc(q)}`,
@@ -45,7 +46,7 @@ export const ENGINES = {
   },
   hackernews: {
     url: (q) => `https://hn.algolia.com/api/v1/search?tags=story&hitsPerPage=${PER_ENGINE}&query=${enc(q)}`,
-    read: (d) => d.hits.map((h) => ({ title: h.title, url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, text: `${h.points} points, ${h.num_comments} comments` })),
+    read: (d) => d.hits.map((h) => ({ title: h.title, url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, text: `${count(h.points, "point")}, ${count(h.num_comments, "comment")}` })),
   },
   arxiv: {
     url: (q) => `https://export.arxiv.org/api/query?max_results=${PER_ENGINE}&search_query=${enc(q.split(/\s+/).map((w) => `all:${w.replace(/[^\p{L}\p{N}-]/gu, "")}`).filter((w) => w !== "all:").join(" AND "))}`,
