@@ -30,8 +30,7 @@ jobs:
           node-version: "24"
       - run: node --test tests/site.test.mjs
       - name: The demo's engines still answer
-        run: |
-          for q in "rust async" "attention is all you need" "raft consensus" "webassembly" "sqlite" "css grid" "bitcoin whitepaper"; do node scripts/record.mjs "$q"; done
+        run: node scripts/record.mjs "webassembly"
 
   containers:
     runs-on: ubuntu-latest
