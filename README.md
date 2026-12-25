@@ -6,7 +6,7 @@ A search engine you run on your own computer. It asks up to ten others for you, 
 
 **[Try it live](https://private-search-engine-nine.vercel.app)**
 
-[![A search for "rust async" going out to six engines and coming back as one list](docs/assets/demo.webp)](https://private-search-engine-nine.vercel.app)
+[![A search for "rust async" is spoken by a head made of plates. The plates that hold your cookies, screen and last page slide away, then 82 engines become ten](docs/assets/demo.webp)](https://private-search-engine-nine.vercel.app)
 
 It's [SearXNG](https://github.com/searxng/searxng) and [Valkey](https://valkey.io), set up so that only your computer can open it and nothing you search for is kept.
 
@@ -123,6 +123,8 @@ In that test, SearXNG used about 100 MB of memory and Valkey about 4 MB.
 
 The [live page](https://private-search-engine-nine.vercel.app) doesn't run SearXNG. A small function, `site/api/search.js`, asks the six engines that offer a public API: Wikipedia, GitHub, Stack Overflow, MDN, Hacker News and arXiv. They see the server's address, not yours. The function doesn't log or save your search, but Vercel hosts it, so use your own copy for anything private.
 
+The head is drawn in real time and made entirely in code. `site/head.js` traces it from a side profile and cuts it into 86 plates, one for each of the 82 default engines and the four this project adds. `site/world.js` lights and moves the plates as you scroll. Without 3D support, the page shows the same content as plain lists.
+
 ## Files
 
 | | |
@@ -135,4 +137,4 @@ The [live page](https://private-search-engine-nine.vercel.app) doesn't run SearX
 | `site/` | The live page and its search function |
 | `tests/` | Tests for the search command, the checks and the demo |
 
-Built by [Ashray Kiran](https://github.com/Ashray666). The page uses [three.js](https://threejs.org), Archivo and IBM Plex Mono; their licences are next to the files.
+Built by [Ashray Kiran](https://github.com/Ashray666). The page uses [three.js](https://threejs.org), Radio Canada Big and IBM Plex Mono. Their licences are next to the files.
