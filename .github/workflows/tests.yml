@@ -21,6 +21,18 @@ jobs:
       - run: python scripts/search_cli.py --validate
       - run: python -m pytest
 
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: node --test tests/site.test.mjs
+      - name: The demo's engines still answer
+        run: |
+          for q in "b+ tree" "rust async" "transformer attention"; do node scripts/record.mjs "$q"; done
+
   containers:
     runs-on: ubuntu-latest
     steps:
