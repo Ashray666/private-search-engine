@@ -68,6 +68,8 @@ def config_checks(config: dict) -> list[tuple[str, bool]]:
         ("Searches are sent with POST, so they stay out of URLs", server.get("method") == "POST"),
         ("Images load through the server", server.get("image_proxy") is True),
         ("Usage statistics are off", general.get("enable_metrics") is False),
+        ("SearXNG's log, which can hold failed searches, isn't kept",
+         searxng.get("logging", {}).get("driver") == "${SEARXNG_LOG_DRIVER:-none}"),
         # Who can reach it
         ("Only this computer can open it", all(str(p).startswith("127.0.0.1:") for p in searxng["ports"])),
         ("Valkey has no open port and no internet access",

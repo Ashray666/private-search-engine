@@ -79,6 +79,10 @@ def metrics(c):
     c["settings"]["general"]["enable_metrics"] = True
 
 
+def keep_log(c):
+    c["compose"]["services"]["searxng"]["logging"] = {"driver": "json-file"}
+
+
 def limiter_off(c):
     c["settings"]["server"]["limiter"] = False
 
@@ -89,8 +93,8 @@ def limiter_bypassed(c):
 
 @pytest.mark.parametrize("weaken", [
     drop_caps, add_cap, open_port, open_valkey, writable_config, valkey_online, writable_root, hardcoded_secret,
-    all_default_engines, unlisted_engine, no_contact, get_method, no_image_proxy, autocomplete, metrics, limiter_off,
-    limiter_bypassed,
+    all_default_engines, unlisted_engine, no_contact, get_method, no_image_proxy, autocomplete, metrics, keep_log,
+    limiter_off, limiter_bypassed,
 ])
 def test_each_weakened_setting_is_caught(config, weaken):
     weaken(config)

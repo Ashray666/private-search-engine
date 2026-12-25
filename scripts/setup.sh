@@ -19,6 +19,10 @@ else
     echo "Created .env with a random 256-bit secret"
 fi
 
-docker compose up -d --wait --wait-timeout 180
+if ! docker compose up -d --wait --wait-timeout 180; then
+    echo "It didn't start. To see why, add SEARXNG_LOG_DRIVER=json-file to .env, run this again," >&2
+    echo "then read: docker compose logs searxng" >&2
+    exit 1
+fi
 port="$(sed -n 's/^SEARXNG_PORT=//p' .env)"
 echo "Ready: http://127.0.0.1:${port:-8080}"

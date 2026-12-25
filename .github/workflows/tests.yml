@@ -36,7 +36,7 @@ jobs:
       - name: It can't be reached from another address
         run: |
           address="$(hostname -I | awk '{print $1}')"
-          ! curl -s -m 5 "http://$address:8080/healthz"
+          if curl -s -m 5 "http://$address:8080/healthz"; then echo "reachable at $address"; exit 1; fi
 
       - name: The limiter lets this computer in and stops a bot on the network
         run: |
@@ -48,10 +48,10 @@ jobs:
         run: |
           for name in private-search-searxng private-search-valkey; do
             docker exec "$name" sh -c 'grep -q "^CapEff:.*0000000000000000$" /proc/1/status && grep -q "^NoNewPrivs:.*1$" /proc/1/status'
-            ! docker exec "$name" sh -c 'id -u | grep -qx 0'
-            ! docker exec "$name" sh -c 'touch /test' 2>/dev/null
+            if docker exec "$name" sh -c 'id -u | grep -qx 0'; then echo "$name runs as root"; exit 1; fi
+            if docker exec "$name" sh -c 'touch /test' 2>/dev/null; then echo "$name is writable"; exit 1; fi
           done
-          ! docker exec private-search-valkey sh -c 'nc -z -w 3 1.1.1.1 443' 2>/dev/null
+          if docker exec private-search-valkey sh -c 'nc -z -w 3 1.1.1.1 443' 2>/dev/null; then echo "valkey is online"; exit 1; fi
 
       - name: Real searches
         run: |
@@ -59,16 +59,17 @@ jobs:
           python3 scripts/search_cli.py --query "b+ tree" --category it || true
           python3 scripts/search_cli.py --query "b+ tree" --category science || true
 
-      - name: No search text in the logs
+      - name: No search text is written to disk
         run: |
+          test "$(docker inspect -f '{{.HostConfig.LogConfig.Type}}' private-search-searxng)" = none
           python3 scripts/search_cli.py --query "xylophonezebra" >/dev/null || true
-          ! docker compose logs 2>&1 | grep -i xylophonezebra
+          if sudo grep -rqi xylophonezebra /var/lib/docker/containers /var/lib/docker/volumes; then echo "found it on disk"; exit 1; fi
 
       - name: Details if something failed
         if: always()
         run: |
           docker compose ps
-          docker compose logs --tail 60
+          docker compose logs valkey --tail 20
           docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' private-search-searxng
           docker stats --no-stream
           docker images

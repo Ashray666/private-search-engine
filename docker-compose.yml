@@ -7,15 +7,14 @@ x-hardening: &hardening
     - ALL
   security_opt:
     - no-new-privileges:true
-  logging:
-    driver: json-file
-    options:
-      max-size: "1m"
-      max-file: "1"
 
 services:
   searxng:
     <<: *hardening
+    # SearXNG logs the full search text when an engine refuses a request, so its
+    # log isn't kept. To troubleshoot, set SEARXNG_LOG_DRIVER=json-file in .env.
+    logging:
+      driver: ${SEARXNG_LOG_DRIVER:-none}
     container_name: private-search-searxng
     image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
     user: "977:977"
