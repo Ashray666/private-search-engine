@@ -70,8 +70,8 @@ h1{font-size:min(clamp(46px,6vw,118px),10.8vh)}h2{font-size:clamp(42px,5.6vw,108
 /* Ten engines */
 #ten{height:330vh}#ten .base{position:absolute;left:var(--edge);right:var(--edge);bottom:clamp(24px,5vh,56px);display:grid;grid-template-columns:auto minmax(0,31em);justify-content:space-between;align-items:end;gap:16px 40px}#ten h2{width:8.2em}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(17px,1.75vw,31px);letter-spacing:-.03em;line-height:1;color:#2a0f07;opacity:var(--o,0)}#before{opacity:0}
-#names span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(13px,1.3vw,23px);letter-spacing:-.022em;line-height:1.1;color:#2a0f07;opacity:var(--o,0)}#names span::before{content:"";position:absolute;right:calc(100% + 8px);top:50%;height:1px;width:var(--l,0);background:#2a0f07}
-#sets span{position:absolute;top:0;left:0;border-left:2px solid #2a0f07;padding-left:12px;display:flex;align-items:center;color:#2a0f07;font-size:clamp(12.5px,1.05vw,18px);line-height:1.15;opacity:var(--o,0)}
+#names span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(13px,min(1.3vw,2.08vh),23px);letter-spacing:-.022em;line-height:1.1;color:#2a0f07;opacity:var(--o,0)}#names span::before{content:"";position:absolute;right:calc(100% + 8px);top:50%;height:1px;width:var(--l,0);background:#2a0f07}
+#sets span{position:absolute;top:0;left:0;border-left:2px solid #2a0f07;padding-left:12px;display:flex;align-items:center;color:#2a0f07;font-size:clamp(12.5px,min(1.05vw,1.7vh),18px);line-height:1.15;opacity:var(--o,0)}
 .all summary{cursor:pointer;min-height:44px;font-weight:600;list-style:none;display:inline-block;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em}.all summary::-webkit-details-marker{display:none}.all p{max-width:58em;color:var(--soft);margin-top:8px}
 
 /* Ranking */
@@ -103,6 +103,9 @@ footer{padding:22px var(--edge) 26px;display:flex;flex-wrap:wrap;justify-content
  #ten .base{grid-template-columns:minmax(0,1fr)}#ten .lead{font-size:16px}#sets span{font-size:12px;padding-left:7px;width:84px}#names span{font-size:13px}
  #rank .text{top:84px;transform:none;width:auto;right:var(--edge);gap:16px}#rank .text .lead:last-child{display:none}#piles li{font-size:11.5px;letter-spacing:-.02em}
 }
+/* Nearly square windows, where the lit panel leaves little room beside it */
+@media(min-aspect-ratio:86/100) and (max-aspect-ratio:140/100){#rows b{font-size:14.5px;white-space:nowrap}#rows .you small{font-size:12.5px}#rank .text{gap:14px}#rank .text .lead{font-size:15px}#rank h2{font-size:4.6vw}#ten .lead{font-size:15px}}
+@media(max-height:680px) and (min-aspect-ratio:86/100){#rows b{font-size:15px}#rows .you small{font-size:12.5px}#ten h2{font-size:min(5.6vw,8.4vh)}#ten .lead{font-size:15px}#rank h2{font-size:min(5.6vw,9vh)}#rank .text{gap:14px}}
 /* No 3D: the same words as ordinary lists */
 .flat canvas{display:none}.flat .long{height:auto!important}.flat .stage{position:static;height:auto;padding:8vh var(--edge)}.flat .heads,.flat .tag,.flat #rows i,.flat #sets{display:none}.flat #rows li{opacity:1;position:static;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:16px 0;border-top:1px solid var(--line)}.flat #rows div{position:static;transform:none;width:auto!important;opacity:1!important;text-align:left!important;padding:0!important}
 .flat #names span,.flat #piles li{position:static;opacity:1;color:#fff;display:inline-block;margin:0 22px 14px 0;width:auto}.flat #ten .base,.flat #rank .text{position:static;transform:none;width:auto}.flat .open h1{position:static;transform:none;padding-top:120px}.flat .open{min-height:0}.flat #ask{left:0!important}.flat #ask,.flat .under{position:static;transform:none;width:min(100%,40em);margin-top:36px}.flat #ask{position:relative}.flat #ask::after{background:#fff}
